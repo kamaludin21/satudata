@@ -134,63 +134,95 @@
       <span class="text-sm font-semibold text-gray-900">Pilih Instansi</span>
 
       <div class="flex p-1 space-x-1 bg-gray-50 border border-gray-100 rounded-lg overflow-x-auto w-full sm:w-auto">
-        <button onclick="changeTab(this)"
-          class="tab-btn px-5 py-2 text-sm font-medium rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-200 transition-all whitespace-nowrap">
-          DLHK
-        </button>
-        <button onclick="changeTab(this)"
-          class="tab-btn px-5 py-2 text-sm font-medium rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-200 transition-all whitespace-nowrap">
-          PUPR
-        </button>
-        <button onclick="changeTab(this)"
-          class="tab-btn active px-5 py-2 text-sm font-semibold rounded-md text-gray-900 bg-white border border-blue-600 shadow-sm transition-all whitespace-nowrap">
-          DINAS PENDIDIKAN
-        </button>
-        <button onclick="changeTab(this)"
-          class="tab-btn px-5 py-2 text-sm font-medium rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-200 transition-all whitespace-nowrap">
-          BKN
-        </button>
+        @foreach ($skpdList as $index => $skpd)
+          {{-- Tambahkan parameter target id "skpd-{{ $skpd->id }}" pada onclick --}}
+          <button onclick="changeTab(this, 'skpd-{{ $skpd->id }}')"
+            class="tab-btn px-5 py-2 text-sm rounded-md transition-all whitespace-nowrap 
+            {{ $index === 0 ? 'active font-semibold bg-white border border-blue-600 shadow-sm text-gray-900' : 'font-medium text-gray-600 border border-transparent hover:text-gray-900 hover:bg-gray-200' }}">
+            {{ $skpd->alias ?? $skpd->name }}
+          </button>
+        @endforeach
       </div>
     </div>
 
     <div class="border-[3px] border-gray-100 rounded-2xl p-4 sm:p-6 lg:p-8 bg-white shadow-sm">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
 
-        <div class="border border-gray-200 rounded-xl p-2 md:p-6 flex flex-col justify-between gap-4 bg-white divide-y-2 divide-dashed divide-gray-200">
-          {{-- List data --}}
-          <div class="pb-4">
-            <p>Nilai Indeks SPBE Kabupaten Tuban Tahun 2022</p>
-            <p class="text-sm text-gray-500">Dinas Komunikasi dan Informatika</p>
+        <div
+          class="border border-gray-200 rounded-xl p-2 md:p-6 flex flex-col justify-between gap-4 bg-white divide-y-2 divide-dashed divide-gray-200">
+          @foreach ($skpdList as $index => $skpd)
+            {{-- Beri ID unik dan sembunyikan semua tab kecuali tab index 0 (pertama) --}}
+            <div id="skpd-{{ $skpd->id }}" class="dataset-list-container divide-y-2 divide-dashed divide-gray-200"
+              style="{{ $index === 0 ? '' : 'display: none;' }}">
+
+              @forelse ($skpd->datasets as $dataset)
+                <div class="py-4 first:pt-0 last:pb-0">
+                  <p class="text-base font-medium text-gray-900">{{ $dataset->title }}</p>
+                  <p class="text-xs text-gray-500">{{ $dataset->created_at->translatedFormat('d F Y, H:i') }} WIB</p>
+                  <div class="flex items-center justify-between mt-2">
+                    {{-- Menampilkan tag/topik pertama, atau teks default 'Umum' jika tidak ada tag --}}
+                    <span
+                      class="inline-block px-2 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-sm capitalize">
+                      {{ $dataset->tags->first()->name ?? 'Umum' }}
+                    </span>
+                    <a href="{{ route('datasets.show', ['orgs' => $skpd->slug, 'slug' => $dataset->slug]) }}"
+                      class="text-orange-600 hover:text-orange-800 text-sm font-medium">Lihat Detail</a>
+                  </div>
+                </div>
+              @empty
+                <div class="py-8 text-center text-sm text-gray-500">
+                  Belum ada dataset yang diunggah oleh instansi ini.
+                </div>
+              @endforelse
+
+            </div>
+          @endforeach
+          {{-- List data masing-masing instansi ketika tab aktif --}}
+          {{-- <div class="pb-4">
+            <p class="text-base font-medium text-gray-900">Nilai Indeks SPBE Kabupaten Tuban Tahun 2022</p>
+            <p class="text-xs text-gray-500">15 Januari 2024, 09:30 WIB</p>
             <div class="flex items-center justify-between mt-2">
-                <span
-                    class="inline-block px-2 py-1 text-xs font-medium bg-orange-100 text-orange-800 rounded-sm uppercase">Pemerintahan</span>
-                <a href="#" class="text-orange-600 hover:text-orange-800 text-sm font-medium">Lihat Detail</a>
+              <span
+                class="inline-block px-2 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-sm capitalize">Pemerintahan</span>
+              <a href="/dataset/detail" class="text-orange-600 hover:text-orange-800 text-sm font-medium">Lihat
+                Detail</a>
             </div>
           </div>
           <div class="pb-4">
-            <p>Nilai Indeks SPBE Kabupaten Tuban Tahun 2022</p>
-            <p class="text-sm text-gray-500">Dinas Komunikasi dan Informatika</p>
+            <p class="text-base font-medium text-gray-900">Nilai Indeks SPBE Kabupaten Tuban Tahun 2022</p>
+            <p class="text-xs text-gray-500">15 Januari 2024, 09:30 WIB</p>
             <div class="flex items-center justify-between mt-2">
-                <span
-                    class="inline-block px-2 py-1 text-xs font-medium bg-orange-100 text-orange-800 rounded-sm uppercase">Pemerintahan</span>
-                <a href="#" class="text-orange-600 hover:text-orange-800 text-sm font-medium">Lihat Detail</a>
+              <span
+                class="inline-block px-2 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-sm capitalize">Pemerintahan</span>
+              <a href="/dataset/detail" class="text-orange-600 hover:text-orange-800 text-sm font-medium">Lihat
+                Detail</a>
             </div>
           </div>
           <div class="pb-4">
-            <p>Nilai Indeks SPBE Kabupaten Tuban Tahun 2022</p>
-            <p class="text-sm text-gray-500">Dinas Komunikasi dan Informatika</p>
+            <p class="text-base font-medium text-gray-900">Nilai Indeks SPBE Kabupaten Tuban Tahun 2022</p>
+            <p class="text-xs text-gray-500">15 Januari 2024, 09:30 WIB</p>
             <div class="flex items-center justify-between mt-2">
-                <span
-                    class="inline-block px-2 py-1 text-xs font-medium bg-orange-100 text-orange-800 rounded-sm uppercase">Pemerintahan</span>
-                <a href="#" class="text-orange-600 hover:text-orange-800 text-sm font-medium">Lihat Detail</a>
+              <span
+                class="inline-block px-2 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-sm capitalize">Pemerintahan</span>
+              <a href="/dataset/detail" class="text-orange-600 hover:text-orange-800 text-sm font-medium">Lihat
+                Detail</a>
             </div>
-          </div>
+          </div> --}}
         </div>
 
         <div class="border border-gray-200 rounded-xl p-6 md:p-8 bg-white">
-          <h3 class="text-xl font-bold text-center text-gray-900 mb-8">Distribusi Dataset</h3>
+          <h3 class="text-xl font-bold text-center text-gray-900 mb-8">Grafik Distribusi Dataset</h3>
 
-          <div class="flex flex-col sm:flex-row items-center gap-8">
+          {{-- make coming soon --}}
+          <div class="flex flex-col items-center gap-4 py-16">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+              stroke="currentColor" class="w-16 h-16 text-gray-300">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M14.25 9.75 16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 20.25h12A2.25 2.25 0 0 0 20.25 18V6A2.25 2.25 0 0 0 18 3.75H6A2.25 2.25 0 0 0 3.75 6v12A2.25 2.25 0 0 0 6 20.25Z" />
+            </svg>
+
+            <p class="text-sm text-gray-500">Fitur ini sedang dalam pengembangan</p>
+            {{-- <div class="flex flex-col sm:flex-row items-center gap-8">
 
             <div class="relative w-48 h-48 sm:w-56 sm:h-56 shrink-0 rounded-full"
               style="background: conic-gradient(
@@ -235,30 +267,32 @@
               </div>
             </div>
 
+          </div> --}}
           </div>
-        </div>
 
+        </div>
       </div>
-    </div>
   </section>
 
   <script>
-    function changeTab(element) {
-      // Ambil semua tombol tab
+    function changeTab(element, targetId) {
+      // 1. Ubah Styling Tab Button
       const tabs = document.querySelectorAll('.tab-btn');
-
-      // Hapus styling aktif dari semua tab
       tabs.forEach(tab => {
         tab.classList.remove('active', 'font-semibold', 'bg-white', 'border-blue-600', 'shadow-sm', 'text-gray-900');
         tab.classList.add('font-medium', 'text-gray-600', 'border-transparent');
       });
-
-      // Tambahkan styling aktif ke tab yang diklik
       element.classList.remove('font-medium', 'text-gray-600', 'border-transparent');
       element.classList.add('active', 'font-semibold', 'bg-white', 'border-blue-600', 'shadow-sm', 'text-gray-900');
 
-      // Note: Jika Anda ingin datanya (grafik/logo) berubah sesuai instansi (INAgov, BKN, dll), 
-      // Anda bisa menambahkan logika javascript tambahan di sini untuk memanipulasi DOM konten.
+      // 2. Tampilkan List Konten yang Sesuai
+      const lists = document.querySelectorAll('.dataset-list-container');
+      lists.forEach(list => {
+        list.style.display = 'none'; // Sembunyikan semua list
+      });
+
+      // Tampilkan list yang id-nya sesuai dengan parameter yang diklik
+      document.getElementById(targetId).style.display = 'block';
     }
   </script>
 @endsection

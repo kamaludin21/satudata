@@ -11,6 +11,9 @@
       font-family: 'Inter', sans-serif;
     }
   </style>
+  <title>SATUDATA - Data Terpadu Kabupaten Karimun</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 </head>
 
 <body class="bg-white text-slate-900 overflow-x-hidden">
@@ -25,21 +28,36 @@
 
         <nav class="hidden md:flex space-x-8 h-full">
           <a href="/"
-            class="inline-flex items-center px-1 pt-1 border-b-2 border-red-600 text-sm font-semibold text-gray-900">
+            class="inline-flex items-center px-1 pt-1 border-b-2 text-sm
+        {{ request()->is('/')
+            ? 'border-red-600 font-semibold text-gray-900'
+            : 'border-transparent font-medium text-gray-500 hover:text-gray-900 hover:border-gray-300' }}">
             Beranda
           </a>
+
           <a href="/dataset"
-            class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:text-gray-900 hover:border-gray-300">
+            class="inline-flex items-center px-1 pt-1 border-b-2 text-sm
+        {{ request()->is('dataset*')
+            ? 'border-red-600 font-semibold text-gray-900'
+            : 'border-transparent font-medium text-gray-500 hover:text-gray-900 hover:border-gray-300' }}">
             Dataset
           </a>
+
           <a href="/organisasi"
-            class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:text-gray-900 hover:border-gray-300">
+            class="inline-flex items-center px-1 pt-1 border-b-2 text-sm
+        {{ request()->is('organisasi*')
+            ? 'border-red-600 font-semibold text-gray-900'
+            : 'border-transparent font-medium text-gray-500 hover:text-gray-900 hover:border-gray-300' }}">
             Organisasi
           </a>
-          <a href="#"
-            class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:text-gray-900 hover:border-gray-300">
+
+          {{-- <a href="/kelompok"
+            class="inline-flex items-center px-1 pt-1 border-b-2 text-sm
+        {{ request()->is('kelompok*')
+            ? 'border-red-600 font-semibold text-gray-900'
+            : 'border-transparent font-medium text-gray-500 hover:text-gray-900 hover:border-gray-300' }}">
             Kelompok
-          </a>
+          </a> --}}
         </nav>
 
         <div class="hidden md:flex items-center">
@@ -109,10 +127,15 @@
               <a href="/" class="text-slate-600 hover:text-orange-600 transition-colors text-sm">Beranda</a>
             </li>
             <li>
-              <a href="/dokumen-persyaratan" class="text-slate-600 hover:text-orange-600 transition-colors text-sm">Dokumen Persyaratan</a>
+              <a href="/dataset" class="text-slate-600 hover:text-orange-600 transition-colors text-sm">Dataset</a>
             </li>
             <li>
-              <a href="/data-statistik-publik" class="text-slate-600 hover:text-orange-600 transition-colors text-sm">Data Statistik Publik
+              <a href="/organisasi"
+                class="text-slate-600 hover:text-orange-600 transition-colors text-sm">Organisasi</a>
+            </li>
+            <li>
+              <a href="/data-statistik-publik"
+                class="text-slate-600 hover:text-orange-600 transition-colors text-sm">Grafik Statistik
                 <span class="opacity-75">(Coming soon)</span></a>
             </li>
           </ul>
@@ -152,8 +175,10 @@
           © 2025 Pemerintah Provinsi Jawa Timur. All rights reserved.
         </p>
         <div class="flex items-center gap-6">
-          <a href="#" class="text-sm text-slate-600 hover:text-orange-600 transition-colors">Kebijakan Privasi</a>
-          <a href="#" class="text-sm text-slate-600 hover:text-orange-600 transition-colors">Syarat & Ketentuan</a>
+          <a href="#" class="text-sm text-slate-600 hover:text-orange-600 transition-colors">Kebijakan
+            Privasi</a>
+          <a href="#" class="text-sm text-slate-600 hover:text-orange-600 transition-colors">Syarat &
+            Ketentuan</a>
         </div>
       </div>
 

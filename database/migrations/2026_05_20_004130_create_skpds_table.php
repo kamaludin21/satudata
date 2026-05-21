@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('skpds', function (Blueprint $table) {
             $table->id();
+            $table->string('code', 50)->unique()->comment('Kode sesuai kodefikasi Kemendagri');
+            $table->string('name', 300);
+            $table->string('slug', 320)->unique();
+            $table->string('alias', 50)->nullable();
+            $table->string('description', 500)->nullable();
             $table->timestamps();
         });
     }

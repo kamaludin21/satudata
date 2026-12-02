@@ -14,7 +14,7 @@ class DatasetController extends Controller
     protected $perPage = 10;
     public function index()
     {
-        $datasets = Dataset::with('skpd')->latest()->paginate($this->perPage);
+        $datasets = Dataset::with('skpd')->latest('updated_at')->paginate($this->perPage);
         $years = Dataset::selectRaw('YEAR(created_at) as year')
             ->distinct()
             ->orderBy('year', 'asc')
@@ -110,13 +110,11 @@ class DatasetController extends Controller
             ->where('skpd_id', $skpd->id)
             ->with(['skpd', 'tags']) // Eager load relasi
             ->firstOrFail();
-
         // 3. Ambil metadata tambahan jika diperlukan (opsional, misal list tahun untuk kebutuhan lain)
         $years = Dataset::selectRaw('YEAR(created_at) as year')
             ->distinct()
             ->orderBy('year', 'asc')
             ->pluck('year');
-
         return view('dataset-detail', compact('dataset', 'skpd', 'years'));
     }
 }

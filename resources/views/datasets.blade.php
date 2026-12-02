@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 bg-white min-h-screen text-zinc-950">
+  <section class="max-w-7xl mx-auto px-4 lg:px-8 py-10 bg-white min-h-screen text-zinc-950">
 
     <div class="mb-8 border-b border-zinc-200 pb-6">
       <h1 class="text-3xl font-bold tracking-tight mb-1.5">
@@ -52,13 +52,13 @@
             <div
               class="rounded-lg border border-zinc-200 bg-white text-zinc-950 shadow-sm transition-all hover:bg-zinc-50/50 p-5">
               <div class="flex flex-col gap-3">
-                <div class="flex justify-between items-start gap-4">
+                <div class="flex flex-col md:flex-row justify-between items-start gap-4">
                   <a href="/dataset/{{ $dataset->skpd->slug }}/{{ $dataset->slug }}"
-                    class="text-base font-semibold hover:underline leading-tight">
-                    {{ Str::limit($dataset->title, 70) }}
+                    class="order-2 md:order-1 text-base font-semibold hover:underline leading-tight hover:text-orange-600">
+                    {{ $dataset->title }}
                   </a>
                   <span
-                    class="inline-flex items-center rounded-full border border-zinc-200 px-2.5 py-0.5 text-xs font-semibold text-zinc-900 transition-colors whitespace-nowrap">
+                    class="order-1 md:order-2inline-flex items-center rounded-full border border-zinc-200 px-2.5 py-0.5 text-xs font-semibold text-zinc-900 transition-colors whitespace-nowrap">
                     {{ $dataset->tags[0]['name'] ?? 'Tidak Diketahui' }}
                   </span>
                 </div>
@@ -67,20 +67,8 @@
                   <div class="flex gap-1.5">
                     {{-- Format File --}}
                     @foreach ($dataset->sources as $source)
-                      <span
-                        class="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-900 hover:bg-zinc-100/80">
-                        {{ strtoupper($source['format']) }}
-                      </span>
+                      <x-dataset.filetype size="small" :type="$source['format'] ?? 'FILE'" />
                     @endforeach
-                    {{-- TODO: terapkan style yang berbeda pada format file yang berbeda --}}
-                    {{-- <span
-                      class="inline-flex items-center rounded-md border border-transparent bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold text-zinc-50 shadow hover:bg-zinc-900/80">
-                      XLS
-                    </span>
-                    <span
-                      class="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-900 hover:bg-zinc-100/80">
-                      CSV
-                    </span> --}}
                   </div>
                   <div class="text-sm text-zinc-500 flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -88,7 +76,15 @@
                         d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
                       </path>
                     </svg>
-                    {{ $dataset->skpd->name }}
+                    {{ $dataset->skpd->alias }}
+                    •
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                      stroke="currentColor" class="w-4 h-4">
+                      <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                    </svg>
+
+                    {{ \Carbon\Carbon::parse($source['modify_at'] ?? 'Tanggal tidak tersedia')->translatedFormat('d M Y') }}
                   </div>
                 </div>
               </div>

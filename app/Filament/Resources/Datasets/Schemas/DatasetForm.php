@@ -35,7 +35,7 @@ class DatasetForm
                     ->afterStateUpdated(fn(Set $set, ?string $state) => $set('slug', Str::slug($state)))
                     ->required(),
                 Select::make('skpd_id')
-                    ->label('Author')
+                    ->label('Produsen Data')
                     ->relationship('skpd', 'name')
                     ->native(false)
                     ->required()
@@ -51,7 +51,6 @@ class DatasetForm
                     ->dehydrated()
                     ->required(),
                 Select::make('tags')
-                    ->searchable()
                     ->preload()
                     ->label('Topik')
                     ->helperText('Max: 5 Tag')
@@ -60,27 +59,9 @@ class DatasetForm
                     ->relationship(
                         name: 'tags',
                         titleAttribute: 'name',
-                    )
-                    ->createOptionForm([
-                        TextInput::make('name')
-                            ->label('Tag')
-                            ->placeholder('Tag')
-                            ->maxLength(30)
-                            ->helperText('Max: 30 Karakter')
-                            ->live(onBlur: true)
-                            ->unique()
-                            ->afterStateUpdated(fn(Set $set, ?string $state) => $set('slug', Str::slug($state))),
-                        TextInput::make('slug')
-                            ->label('Slug')
-                            ->placeholder('Slug')
-                            ->unique(ignoreRecord: true)
-                            ->disabled()
-                            ->dehydrated()
-                            ->readOnly()
-                            ->required(),
-                    ]),
+                    ),
                 DatePicker::make('created_at')
-                    ->label('Tanggal Publikasi')
+                    ->label('Tanggal Pembuatan')
                     ->native(false)
                     ->default(now())
                     ->dehydrateStateUsing(
@@ -91,7 +72,7 @@ class DatasetForm
                     ->required(),
 
                 DatePicker::make('updated_at')
-                    ->label('Tanggal Pembaruan')
+                    ->label('Tanggal Publikasi')
                     ->native(false)
                     ->default(now())
                     ->dehydrateStateUsing(
@@ -107,25 +88,32 @@ class DatasetForm
                             ->schema([
                                 FileUpload::make('document_path')
                                     ->label('Dokumen')
+                                    ->disk('public')
                                     ->maxSize(500)
                                     ->directory('source/' . now()->format('Y-m'))
                                     ->openable()
                                     ->downloadable()
                                     ->required()
                                     ->live()
+                                    ->visibility('public')
                                     ->afterStateUpdated(function ($state, callable $set) {
-                                        if (!$state instanceof TemporaryUploadedFile) {
+                                        // Filament v3 sering membungkus TemporaryUploadedFile di dalam array
+                                        $file = is_array($state) ? reset($state) : $state;
+                                        if (!$file instanceof TemporaryUploadedFile) {
                                             return;
                                         }
-                                        $originalName = $state->getClientOriginalName();
+                                        $originalName = $file->getClientOriginalName();
                                         $filename = pathinfo($originalName, PATHINFO_FILENAME);
-                                        $extension = strtolower(
-                                            $state->getClientOriginalExtension()
-                                        );
+                                        $extension = strtolower($file->getClientOriginalExtension());
+                                        // Pastikan Anda memiliki field 'title' dan 'format' di dalam schema Repeater
                                         $set('title', Str::headline($filename));
                                         $set('format', $extension);
+                                        $set('size', $file->getSize());
+                                        $set('modify_at', Carbon::now()->toDateTimeString());
                                     }),
                                 Hidden::make('format'),
+                                Hidden::make('size'),
+                                Hidden::make('modify_at'),
                                 TextInput::make('format')
                                     ->label('Format')
                                     ->placeholder('Format Otomatis')
@@ -160,15 +148,15 @@ class DatasetForm
                         Select::make('metadata.frequency')
                             ->label('Frekuensi Pembaruan')
                             ->options([
-                                'daily' => 'Harian',
-                                'weekly' => 'Mingguan',
-                                'monthly' => 'Bulanan',
-                                'quarterly' => 'Triwulan',
+                                'harian' => 'Harian',
+                                'mingguan' => 'Mingguan',
+                                'bulanan' => 'Bulanan',
+                                'triwulan' => 'Triwulan',
                                 'semester' => 'Semester',
-                                'yearly' => 'Tahunan',
-                                'irregular' => 'Tidak Berkala',
+                                'tahunan' => 'Tahunan',
+                                'tidak_berkala' => 'Tidak Berkala',
                             ])
-                            ->default('yearly')
+                            ->default('tahunan')
                             ->native(false)
                             ->required(),
 

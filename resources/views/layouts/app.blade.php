@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  @vite('resources/css/app.css')
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -18,14 +18,18 @@
 
 <body class="bg-white text-slate-900 overflow-x-hidden">
 
-  <header class="border-b border-gray-100 bg-white sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <header x-data="{ open: false }" @click.outside="open = false"
+    class="border-b border-gray-100 bg-white sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 ">
       <div class="flex justify-between items-center h-16">
 
         <div class="flex-shrink-0 flex items-center">
-          <span class="text-orange-600 font-extrabold text-2xl tracking-tighter">SATUDATA</span>
+          <a href="/">
+          <span class="text-orange-600 hover:text-orange-700 duration-300 font-extrabold text-2xl tracking-tighter">SATUDATA</span>
+          </a>
         </div>
 
+        <!-- Desktop Nav -->
         <nav class="hidden md:flex space-x-8 h-full">
           <a href="/"
             class="inline-flex items-center px-1 pt-1 border-b-2 text-sm
@@ -50,51 +54,84 @@
             : 'border-transparent font-medium text-gray-500 hover:text-gray-900 hover:border-gray-300' }}">
             Organisasi
           </a>
-
-          {{-- <a href="/kelompok"
-            class="inline-flex items-center px-1 pt-1 border-b-2 text-sm
-        {{ request()->is('kelompok*')
-            ? 'border-red-600 font-semibold text-gray-900'
-            : 'border-transparent font-medium text-gray-500 hover:text-gray-900 hover:border-gray-300' }}">
-            Kelompok
-          </a> --}}
         </nav>
 
+        <!-- Desktop Search -->
         <div class="hidden md:flex items-center">
-          <div class="relative w-64">
+          <form method="GET" action="{{ route('datasets.search') }}" class="relative w-64">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
               </svg>
             </div>
-            <input type="text"
+            <input type="search" name="query"
               class="block w-full pl-10 pr-16 py-2 border border-gray-200 rounded-lg leading-5 bg-gray-50 placeholder-gray-500 focus:outline-none focus:bg-white focus:border-red-500 sm:text-sm transition duration-150 ease-in-out"
               placeholder="Pencarian">
-            <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
-              <span class="text-gray-400 sm:text-xs font-mono font-medium tracking-wider">Ctrl K</span>
-            </div>
-          </div>
+          </form>
         </div>
 
+        <!-- Tombol Burger Mobile -->
         <div class="flex items-center md:hidden">
-          <button type="button"
-            class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none">
-            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <button type="button" @click="open = !open"
+            class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-red-500"
+            :aria-expanded="open.toString()">
+            <span class="sr-only">Buka menu utama</span>
+            <!-- Ikon Burger (tampil saat menu ditutup) -->
+            <svg x-show="!open" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <!-- Ikon Silang / Close (tampil saat menu terbuka) -->
+            <svg x-show="open" style="display: none;" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
       </div>
     </div>
+
+    <!-- Mobile Menu Panel -->
+    <div x-show="open" x-transition:enter="transition ease-out duration-200"
+      x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+      x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0"
+      x-transition:leave-end="opacity-0 -translate-y-2" style="display: none;"
+      class="md:hidden border-t border-gray-100 bg-white">
+
+      <div class="pt-2 pb-3 space-y-1">
+        <a href="/"
+          class="block pl-3 pr-4 py-2 border-l-4 text-base font-medium
+        {{ request()->is('/')
+            ? 'bg-red-50 border-red-600 text-red-700'
+            : 'border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700' }}">
+          Beranda
+        </a>
+
+        <a href="/dataset"
+          class="block pl-3 pr-4 py-2 border-l-4 text-base font-medium
+        {{ request()->is('dataset*')
+            ? 'bg-red-50 border-red-600 text-red-700'
+            : 'border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700' }}">
+          Dataset
+        </a>
+
+        <a href="/organisasi"
+          class="block pl-3 pr-4 py-2 border-l-4 text-base font-medium
+        {{ request()->is('organisasi*')
+            ? 'bg-red-50 border-red-600 text-red-700'
+            : 'border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700' }}">
+          Organisasi
+        </a>
+      </div>
+    </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <main class="max-w-7xl mx-auto py-8">
     @yield('content')
   </main>
 
   <footer class="bg-slate-100 text-slate-600 pt-16 pb-8 border-t border-slate-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8">
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12">
 
@@ -134,9 +171,8 @@
                 class="text-slate-600 hover:text-orange-600 transition-colors text-sm">Organisasi</a>
             </li>
             <li>
-              <a href="/data-statistik-publik"
-                class="text-slate-600 hover:text-orange-600 transition-colors text-sm">Grafik Statistik
-                <span class="opacity-75">(Coming soon)</span></a>
+              <a href="/dokumentasi-api"
+                class="text-slate-600 hover:text-orange-600 transition-colors text-sm">Dokumentasi API</a>
             </li>
           </ul>
         </div>
@@ -172,7 +208,7 @@
 
       <div class="mt-12 pt-8 border-t border-slate-300 flex flex-col md:flex-row justify-between items-center gap-4">
         <p class="text-sm text-slate-600 text-center md:text-left">
-          © 2025 Pemerintah Provinsi Jawa Timur. All rights reserved.
+          Diskominfo © 2025 Pemerintah Kabupaten Karimun. All rights reserved.
         </p>
         <div class="flex items-center gap-6">
           <a href="#" class="text-sm text-slate-600 hover:text-orange-600 transition-colors">Kebijakan

@@ -33,13 +33,13 @@
       </p>
 
       <div class="flex flex-col sm:flex-row gap-4">
-        <a href="#"
+        <a href="{{ route('datasets.index') }}"
           class="inline-flex justify-center items-center px-6 py-3.5 border border-gray-300 shadow-sm text-sm font-semibold rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
-          Lihat Instalasi
+          Jelajahi Dataset
         </a>
-        <a href="#"
+        <a href="{{ route('dokumentasiapi') }}"
           class="inline-flex justify-center items-center px-6 py-3.5 border border-transparent text-sm font-semibold rounded-lg text-white bg-[#111111] hover:bg-black transition-colors shadow-md">
-          Lihat Dokumentasi
+          Dokumentasi API
         </a>
       </div>
     </div>
@@ -81,7 +81,7 @@
 
       <div
         class="absolute top-24 -left-8 bg-white p-3 rounded-xl shadow-lg border border-gray-50 flex gap-2 items-center z-30">
-        <div class="w-8  h-8 rounded border border-gray-200 flex items-center justify-center text-xs text-gray-400">0%
+        <div class="w-8 h-8 rounded border border-gray-200 flex items-center justify-center text-xs text-gray-400">0%
         </div>
         <div
           class="w-10 h-8 rounded border-2 border-blue-500 flex items-center justify-center text-xs font-semibold text-blue-600 bg-blue-50">
@@ -99,12 +99,12 @@
 
       <div class="absolute bottom-4 right-12 bg-white p-5 rounded-2xl shadow-xl border border-gray-100 w-64 z-30">
         <p class="text-xs text-gray-500 font-medium mb-1">Total dataset tersedia</p>
-        <h3 class="text-2xl font-bold text-gray-900">124.000</h3>
+        <h3 class="text-2xl font-bold text-gray-900">{{ $totalDatasets }}</h3>
         <p class="text-xs text-green-500 font-medium mt-1 flex items-center gap-1">
           <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
           </svg>
-          294 data baru
+          {{ $newestDatasetsCount }} data baru
         </p>
         <div
           class="mt-4 h-12 w-full bg-gradient-to-t from-purple-100 to-transparent relative overflow-hidden rounded-b-lg">
@@ -116,6 +116,7 @@
       </div>
     </div>
   </div>
+
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
 
     <div class="text-center max-w-4xl mx-auto mb-10">
@@ -135,7 +136,6 @@
 
       <div class="flex p-1 space-x-1 bg-gray-50 border border-gray-100 rounded-lg overflow-x-auto w-full sm:w-auto">
         @foreach ($skpdList as $index => $skpd)
-          {{-- Tambahkan parameter target id "skpd-{{ $skpd->id }}" pada onclick --}}
           <button onclick="changeTab(this, 'skpd-{{ $skpd->id }}')"
             class="tab-btn px-5 py-2 text-sm rounded-md transition-all whitespace-nowrap 
             {{ $index === 0 ? 'active font-semibold bg-white border border-blue-600 shadow-sm text-gray-900' : 'font-medium text-gray-600 border border-transparent hover:text-gray-900 hover:bg-gray-200' }}">
@@ -146,27 +146,34 @@
     </div>
 
     <div class="border-[3px] border-gray-100 rounded-2xl p-4 sm:p-6 lg:p-8 bg-white shadow-sm">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
 
+        {{-- Panel Kiri: Daftar Dataset per Instansi --}}
         <div
-          class="border border-gray-200 rounded-xl p-2 md:p-6 flex flex-col justify-between gap-4 bg-white divide-y-2 divide-dashed divide-gray-200">
+          class="border border-gray-200 rounded-xl p-4 md:p-6 flex flex-col justify-between gap-4 bg-white divide-y-2 divide-dashed divide-gray-200">
           @foreach ($skpdList as $index => $skpd)
-            {{-- Beri ID unik dan sembunyikan semua tab kecuali tab index 0 (pertama) --}}
             <div id="skpd-{{ $skpd->id }}" class="dataset-list-container divide-y-2 divide-dashed divide-gray-200"
               style="{{ $index === 0 ? '' : 'display: none;' }}">
 
               @forelse ($skpd->datasets as $dataset)
-                <div class="py-4 first:pt-0 last:pb-0">
-                  <p class="text-base font-medium text-gray-900">{{ $dataset->title }}</p>
+                <div class="py-4 first:pt-0 last:pb-0 space-y-1">
+                  <a href="{{ route('datasets.show', ['orgs' => $skpd->slug, 'slug' => $dataset->slug]) }}"
+                    class="text-base font-medium text-gray-900 hover:text-orange-600 line-clamp-2">{{ $dataset->title }}</a>
                   <p class="text-xs text-gray-500">{{ $dataset->created_at->translatedFormat('d F Y, H:i') }} WIB</p>
                   <div class="flex items-center justify-between mt-2">
-                    {{-- Menampilkan tag/topik pertama, atau teks default 'Umum' jika tidak ada tag --}}
                     <span
-                      class="inline-block px-2 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-sm capitalize">
+                      class="inline-block px-1.5 py-0.5 text-[10px] font-medium bg-slate-100 text-slate-600 rounded-sm capitalize">
                       {{ $dataset->tags->first()->name ?? 'Umum' }}
                     </span>
                     <a href="{{ route('datasets.show', ['orgs' => $skpd->slug, 'slug' => $dataset->slug]) }}"
-                      class="text-orange-600 hover:text-orange-800 text-sm font-medium">Lihat Detail</a>
+                      class="flex items-center gap-1 text-orange-600 hover:text-orange-700 hover:border-b text-xs font-medium">
+                      <span>Lihat Detail</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                        stroke="currentColor" class="w-3 h-3">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                          d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25" />
+                      </svg>
+                    </a>
                   </div>
                 </div>
               @empty
@@ -177,104 +184,133 @@
 
             </div>
           @endforeach
-          {{-- List data masing-masing instansi ketika tab aktif --}}
-          {{-- <div class="pb-4">
-            <p class="text-base font-medium text-gray-900">Nilai Indeks SPBE Kabupaten Tuban Tahun 2022</p>
-            <p class="text-xs text-gray-500">15 Januari 2024, 09:30 WIB</p>
-            <div class="flex items-center justify-between mt-2">
-              <span
-                class="inline-block px-2 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-sm capitalize">Pemerintahan</span>
-              <a href="/dataset/detail" class="text-orange-600 hover:text-orange-800 text-sm font-medium">Lihat
-                Detail</a>
-            </div>
-          </div>
-          <div class="pb-4">
-            <p class="text-base font-medium text-gray-900">Nilai Indeks SPBE Kabupaten Tuban Tahun 2022</p>
-            <p class="text-xs text-gray-500">15 Januari 2024, 09:30 WIB</p>
-            <div class="flex items-center justify-between mt-2">
-              <span
-                class="inline-block px-2 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-sm capitalize">Pemerintahan</span>
-              <a href="/dataset/detail" class="text-orange-600 hover:text-orange-800 text-sm font-medium">Lihat
-                Detail</a>
-            </div>
-          </div>
-          <div class="pb-4">
-            <p class="text-base font-medium text-gray-900">Nilai Indeks SPBE Kabupaten Tuban Tahun 2022</p>
-            <p class="text-xs text-gray-500">15 Januari 2024, 09:30 WIB</p>
-            <div class="flex items-center justify-between mt-2">
-              <span
-                class="inline-block px-2 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-sm capitalize">Pemerintahan</span>
-              <a href="/dataset/detail" class="text-orange-600 hover:text-orange-800 text-sm font-medium">Lihat
-                Detail</a>
-            </div>
-          </div> --}}
         </div>
 
+        {{-- Panel Kanan: Grafik Distribusi Dataset (Horizontal Bar Chart) --}}
         <div class="border border-gray-200 rounded-xl p-6 md:p-8 bg-white">
-          <h3 class="text-xl font-bold text-center text-gray-900 mb-8">Grafik Distribusi Dataset</h3>
-
-          {{-- make coming soon --}}
-          <div class="flex flex-col items-center gap-4 py-16">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-              stroke="currentColor" class="w-16 h-16 text-gray-300">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M14.25 9.75 16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 20.25h12A2.25 2.25 0 0 0 20.25 18V6A2.25 2.25 0 0 0 18 3.75H6A2.25 2.25 0 0 0 3.75 6v12A2.25 2.25 0 0 0 6 20.25Z" />
-            </svg>
-
-            <p class="text-sm text-gray-500">Fitur ini sedang dalam pengembangan</p>
-            {{-- <div class="flex flex-col sm:flex-row items-center gap-8">
-
-            <div class="relative w-48 h-48 sm:w-56 sm:h-56 shrink-0 rounded-full"
-              style="background: conic-gradient(
-                            #1e5b99 0% 15%,     /* Auditor */
-                            #3074b4 15% 35%,    /* Admin Ops */
-                            #184675 35% 50%,    /* Delivery */
-                            #5a9bd4 50% 100%    /* Pengelola Produk */
-                         );">
-            </div>
-
-            <div class="w-full space-y-4">
-              <div class="flex items-center justify-between text-sm">
-                <div class="flex items-center gap-3">
-                  <span class="w-4 h-4 bg-[#3074b4] rounded-sm"></span>
-                  <span class="text-gray-600 font-medium">Admin Operasional</span>
-                </div>
-                <span class="text-gray-900 font-semibold">10%</span>
-              </div>
-
-              <div class="flex items-center justify-between text-sm">
-                <div class="flex items-center gap-3">
-                  <span class="w-4 h-4 bg-[#5a9bd4] rounded-sm"></span>
-                  <span class="text-gray-600 font-medium">Pengelola Produk</span>
-                </div>
-                <span class="text-gray-900 font-semibold">20%</span>
-              </div>
-
-              <div class="flex items-center justify-between text-sm">
-                <div class="flex items-center gap-3">
-                  <span class="w-4 h-4 bg-[#1e5b99] rounded-sm"></span>
-                  <span class="text-gray-600 font-medium">Auditor</span>
-                </div>
-                <span class="text-gray-900 font-semibold">5%</span>
-              </div>
-
-              <div class="flex items-center justify-between text-sm">
-                <div class="flex items-center gap-3">
-                  <span class="w-4 h-4 bg-[#184675] rounded-sm"></span>
-                  <span class="text-gray-600 font-medium">Delivery / Implementasi</span>
-                </div>
-                <span class="text-gray-900 font-semibold">10%</span>
-              </div>
-            </div>
-
-          </div> --}}
+          <div class="text-center mb-6">
+            <h3 class="text-xl font-bold text-gray-900">Grafik Distribusi Dataset</h3>
+            <p id="chartSubtitle" class="text-xs text-gray-500 mt-1">
+              Total {{ $skpdList->first()?->datasets_count ?? 0 }} dataset terpublikasi
+            </p>
           </div>
 
+          <div id="chartWrapper" class="relative w-full" style="height: 260px;">
+            <canvas id="datasetDistributionChart"></canvas>
+          </div>
+
+          <div id="chartEmptyState" class="hidden py-16 text-center text-sm text-gray-500">
+            Belum ada distribusi kategori tag untuk instansi ini.
+          </div>
+
+          <p class="text-[11px] text-gray-400 mt-4 text-center">
+            *Satu dataset dapat memiliki lebih dari satu kategori tag.
+          </p>
         </div>
+
       </div>
+    </div>
   </section>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
+    const chartDataBySkpd = @json($chartDataBySkpd);
+    const initialSkpdKey = @json($skpdList->isNotEmpty() ? 'skpd-' . $skpdList->first()->id : null);
+    let distributionChart = null;
+    let activeTotalDatasets = 0;
+
+    function renderOrUpdateChart(skpdKey) {
+      const payload = chartDataBySkpd[skpdKey] || { labels: [], counts: [], total_datasets: 0 };
+      const wrapper = document.getElementById('chartWrapper');
+      const emptyState = document.getElementById('chartEmptyState');
+      const subtitle = document.getElementById('chartSubtitle');
+
+      activeTotalDatasets = payload.total_datasets;
+      subtitle.textContent = `Total ${payload.total_datasets} dataset terpublikasi`;
+
+      if (!payload.labels || payload.labels.length === 0) {
+        wrapper.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      // Tinggi grafik menyesuaikan jumlah tag agar label kategori tidak bertumpuk
+      const dynamicHeight = Math.max(240, payload.labels.length * 42);
+      wrapper.style.height = `${dynamicHeight}px`;
+
+      if (distributionChart) {
+        distributionChart.data.labels = payload.labels;
+        distributionChart.data.datasets[0].data = payload.counts;
+        distributionChart.resize();
+        distributionChart.update();
+        return;
+      }
+
+      const ctx = document.getElementById('datasetDistributionChart').getContext('2d');
+      distributionChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: payload.labels,
+          datasets: [{
+            label: 'Jumlah Dataset',
+            data: payload.counts,
+            backgroundColor: '#2563eb',
+            hoverBackgroundColor: '#1d4ed8',
+            borderRadius: 6,
+            borderSkipped: false,
+            barThickness: 20,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#111827',
+              padding: 10,
+              cornerRadius: 8,
+              displayColors: false,
+              callbacks: {
+                label: function (context) {
+                  const count = context.raw;
+                  const pct = activeTotalDatasets > 0
+                    ? ((count / activeTotalDatasets) * 100).toFixed(1)
+                    : 0;
+                  return `${count} Dataset (${pct}% dari total dataset SKPD)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: {
+                precision: 0,
+                color: '#6b7280',
+                font: { size: 11 }
+              },
+              grid: {
+                color: '#f3f4f6',
+                drawBorder: false
+              }
+            },
+            y: {
+              ticks: {
+                color: '#374151',
+                font: { size: 12, weight: '500' }
+              },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
     function changeTab(element, targetId) {
       // 1. Ubah Styling Tab Button
       const tabs = document.querySelectorAll('.tab-btn');
@@ -288,11 +324,18 @@
       // 2. Tampilkan List Konten yang Sesuai
       const lists = document.querySelectorAll('.dataset-list-container');
       lists.forEach(list => {
-        list.style.display = 'none'; // Sembunyikan semua list
+        list.style.display = 'none';
       });
-
-      // Tampilkan list yang id-nya sesuai dengan parameter yang diklik
       document.getElementById(targetId).style.display = 'block';
+
+      // 3. Perbarui Grafik Distribusi sesuai SKPD aktif
+      renderOrUpdateChart(targetId);
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      if (initialSkpdKey) {
+        renderOrUpdateChart(initialSkpdKey);
+      }
+    });
   </script>
 @endsection

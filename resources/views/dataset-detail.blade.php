@@ -58,7 +58,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
-      <div class="lg:col-span-2 space-y-10">
+      <div x-data="{ activePreview: 0 }" class="lg:col-span-2 space-y-10">
 
         <section>
           <h2 class="text-xl font-semibold mb-4 text-zinc-950">Deskripsi Dataset</h2>
@@ -83,180 +83,174 @@
 
         <section class="space-y-2">
           <h2 class="text-xl font-semibold mb-4 text-zinc-950">Data & Sumber</h2>
-
-          {{-- Looping langsung ke field sources (atau resource sesuai nama database Anda) --}}
-          @forelse ($dataset->sources ?? [] as $source)
-            <div
-              class="p-4 border border-zinc-200 rounded-lg bg-white hover:border-zinc-300 shadow-sm transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-start gap-3">
-                <span
-                    class="mt-1 inline-flex items-center justify-center rounded-md bg-zinc-900 px-2 py-1 text-[11px] font-bold text-zinc-50 shrink-0 uppercase">{{ $source['format'] ?? 'FILE' }}</span>
-                
-
-                <div>
-                  <h3 class="text-sm font-semibold text-zinc-900">
-                    {{ $source['title'] ?? 'Tanpa Judul' }}
-                  </h3>
-                  <p class="text-xs text-zinc-500 mt-0.5">
-                    File: {{ basename($source['document_path']) }}
-                  </p>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
-                {{-- Link Unduhan Otomatis --}}
-                {{-- Asumsi file disimpan di folder storage/app/public, gunakan Storage::url() atau asset('storage/...') --}}
-                <a href="{{ Storage::url($source['document_path']) }}" target="_blank" download
-                  class="inline-flex items-center justify-center rounded-md bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-50 hover:bg-zinc-900/90 shadow">
-                  <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                  </svg>
-                  Unduh
-                </a>
-              </div>
-            </div>
-          @empty
-            <div class="p-4 border border-dashed border-zinc-200 rounded-lg text-center text-sm text-zinc-500">
-              Belum ada resource data yang diunggah.
-            </div>
-          @endforelse
-
-
-          {{-- Menampilkan file dari field $dataset->sources['<source_key>'] --}}
-          {{-- <div class="rounded-lg border border-zinc-200 overflow-hidden shadow-sm">
+          <div class="rounded-lg border border-zinc-200 overflow-hidden shadow-sm">
             <ul class="divide-y divide-zinc-200">
+              @forelse ($dataset->sources ?? [] as $index => $source)
+                <li
+                  class="flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-zinc-50 transition-colors gap-4">
 
-              <li
-                class="flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-zinc-50 transition-colors gap-4">
-                <div class="flex items-start gap-4">
-                  <span
-                    class="mt-1 inline-flex items-center justify-center rounded-md bg-zinc-900 px-2 py-1 text-[11px] font-bold text-zinc-50 shrink-0">CSV</span>
-                  <div>
-                    <h3 class="text-sm font-semibold text-zinc-950">Data Agregat IPM Kab/Kota 2023</h3>
-                    <p class="text-xs text-zinc-500 mt-1">Terakhir diperbarui: 15 Jan 2024 • 1.2 MB</p>
+                  <div class="flex items-start gap-4">
+                    <x-dataset.filetype :type="$source['format'] ?? 'FILE'" />
+                    <div>
+                      <h3 class="text-sm font-semibold text-zinc-950 line-clamp-2">{{ $source['title'] ?? 'Tanpa Judul' }}
+                      </h3>
+                      <p class="text-xs text-zinc-500 mt-1">
+                        Terakhir diperbarui:
+                        {{ \Carbon\Carbon::parse($source['modify_at'] ?? now())->translatedFormat('d M Y') }}
+                        •
+                        @if (strtolower($source['format'] ?? '') === 'json')
+                          REST API
+                        @else
+                          {{ number_format(($source['size'] ?? 0) / 1024, 2) }} KB
+                        @endif
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button
-                    class="text-xs font-medium text-zinc-600 border border-zinc-200 bg-white hover:bg-zinc-100 px-3 py-1.5 rounded-md transition-colors">Pratinjau</button>
-                  <button
-                    class="text-xs font-medium text-white bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 rounded-md shadow-sm transition-colors">Unduh</button>
-                </div>
-              </li>
 
-              <li
-                class="flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-zinc-50 transition-colors gap-4">
-                <div class="flex items-start gap-4">
-                  <span
-                    class="mt-1 inline-flex items-center justify-center rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] font-bold text-zinc-900 shrink-0 shadow-sm">XLSX</span>
-                  <div>
-                    <h3 class="text-sm font-semibold text-zinc-950">Dataset Raw IPM & Dimensi (Excel)</h3>
-                    <p class="text-xs text-zinc-500 mt-1">Terakhir diperbarui: 15 Jan 2024 • 3.4 MB</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button
-                    class="text-xs font-medium text-zinc-600 border border-zinc-200 bg-white hover:bg-zinc-100 px-3 py-1.5 rounded-md transition-colors">Pratinjau</button>
-                  <button
-                    class="text-xs font-medium text-white bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 rounded-md shadow-sm transition-colors">Unduh</button>
-                </div>
-              </li>
+                  <div class="flex items-center gap-2 shrink-0">
+                    @if (strtolower($source['format'] ?? '') === 'json')
+                      @php
+                        $filename = basename($source['document_path']);
+                        $apiUrl = url("api/dataset/{$dataset->skpd->slug}/{$dataset->slug}/sources/{$filename}");
+                      @endphp
+                      {{-- Aksi Copy API Endpoint --}}
+                      <button type="button" x-data="{
+                          copied: false,
+                          copyToClipboard(text) {
+                              // 1. Coba gunakan Clipboard API modern jika tersedia (HTTPS / Localhost)
+                              if (navigator.clipboard && window.isSecureContext) {
+                                  navigator.clipboard.writeText(text)
+                                      .then(() => this.showSuccess())
+                                      .catch(err => console.error('Gagal menyalin:', err));
+                              }
+                              // 2. Fallback untuk HTTP lokal / IP Network
+                              else {
+                                  let textArea = document.createElement('textarea');
+                                  textArea.value = text;
+                                  // Hindari lompatan layar saat elemen difokuskan
+                                  textArea.style.position = 'fixed';
+                                  textArea.style.top = '0';
+                                  textArea.style.left = '0';
+                                  textArea.style.opacity = '0';
+                      
+                                  document.body.appendChild(textArea);
+                                  textArea.focus();
+                                  textArea.select();
+                      
+                                  try {
+                                      let successful = document.execCommand('copy');
+                                      if (successful) this.showSuccess();
+                                  } catch (err) {
+                                      console.error('Fallback gagal menyalin:', err);
+                                      alert('Gagal menyalin teks pada browser ini.');
+                                  }
+                      
+                                  document.body.removeChild(textArea);
+                              }
+                          },
+                          showSuccess() {
+                              this.copied = true;
+                              setTimeout(() => this.copied = false, 2000);
+                          }
+                      }"
+                        @click.prevent="copyToClipboard('{{ $apiUrl }}')"
+                        class="text-xs font-medium text-zinc-600 border border-zinc-200 bg-white hover:bg-zinc-100 px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5"
+                        :class="copied ? '!border-green-500 !text-green-700 !bg-green-50' : ''">
+                        <span x-show="!copied"><x-icons.copy class="w-3.5 h-3.5" /></span>
 
-              <li
-                class="flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-zinc-50 transition-colors gap-4">
-                <div class="flex items-start gap-4">
-                  <span
-                    class="mt-1 inline-flex items-center justify-center rounded-md bg-blue-50 border border-blue-200 px-2 py-1 text-[11px] font-bold text-blue-700 shrink-0">JSON</span>
-                  <div>
-                    <h3 class="text-sm font-semibold text-zinc-950">API Endpoint IPM Kab/Kota (JSON)</h3>
-                    <p class="text-xs text-zinc-500 mt-1">Terakhir diperbarui: Real-time • REST API</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button
-                    class="text-xs font-medium text-zinc-600 border border-zinc-200 bg-white hover:bg-zinc-100 px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z">
-                      </path>
-                    </svg>
-                    Salin URL
-                  </button>
-                  <button
-                    class="text-xs font-medium text-white bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 rounded-md shadow-sm transition-colors">Akses
-                    API</button>
-                </div>
-              </li>
+                        <svg x-show="copied" x-cloak class="w-3.5 h-3.5 text-green-600" fill="none" viewBox="0 0 24 24"
+                          stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
 
-              <li
-                class="flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-zinc-50 transition-colors gap-4">
-                <div class="flex items-start gap-4">
-                  <span
-                    class="mt-1 inline-flex items-center justify-center rounded-md bg-orange-50 border border-orange-200 px-2 py-1 text-[11px] font-bold text-orange-700 shrink-0">XML</span>
-                  <div>
-                    <h3 class="text-sm font-semibold text-zinc-950">Struktur Data IPM Terbuka (XML)</h3>
-                    <p class="text-xs text-zinc-500 mt-1">Terakhir diperbarui: 15 Jan 2024 • 2.8 MB</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button
-                    class="text-xs font-medium text-zinc-600 border border-zinc-200 bg-white hover:bg-zinc-100 px-3 py-1.5 rounded-md transition-colors">Pratinjau</button>
-                  <button
-                    class="text-xs font-medium text-white bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 rounded-md shadow-sm transition-colors">Unduh</button>
-                </div>
-              </li>
+                        <span x-text="copied ? 'Tersalin!' : 'Salin URL'"></span>
+                      </button>
+                    @else
+                      {{-- Tombol Pratinjau --}}
+                      <button x-show="activePreview !== {{ $index }}"
+                        @click="activePreview = {{ $index }} ; document.getElementById('preview-section').scrollIntoView({ behavior: 'smooth' })"
+                        class="text-xs font-medium text-zinc-600 border border-zinc-200 bg-white hover:bg-zinc-100 px-3 py-1.5 rounded-md transition-colors">
+                        Pratinjau
+                      </button>
+                    @endif
 
-              <li
-                class="flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-zinc-50 transition-colors gap-4">
-                <div class="flex items-start gap-4">
-                  <span
-                    class="mt-1 inline-flex items-center justify-center rounded-md bg-red-50 border border-red-200 px-2 py-1 text-[11px] font-bold text-red-600 shrink-0">PDF</span>
-                  <div>
-                    <h3 class="text-sm font-semibold text-zinc-950">Buku Laporan Analisis IPM 2023</h3>
-                    <p class="text-xs text-zinc-500 mt-1">Terakhir diperbarui: 20 Jan 2024 • 5.8 MB</p>
+                    {{-- Tombol Sedang Dilihat --}}
+                    <button x-show="activePreview === {{ $index }}" x-cloak
+                      class="text-xs font-medium text-zinc-900 bg-zinc-200 cursor-default px-3 py-1.5 rounded-md transition-colors">
+                      Sedang Dilihat
+                    </button>
+
+
+                    <a href="{{ Storage::url($source['document_path'] ?? '') }}" target="_blank" download
+                      class="text-xs font-medium text-white bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 rounded-md shadow-sm transition-colors">Unduh</a>
                   </div>
+                </li>
+              @empty
+                <div class="p-4 border border-dashed border-zinc-200 rounded-lg text-center text-sm text-zinc-500">
+                  Belum ada resource data yang diunggah.
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button
-                    class="text-xs font-medium text-zinc-900 bg-zinc-200 hover:bg-zinc-300 px-3 py-1.5 rounded-md transition-colors">Sedang
-                    Dilihat</button>
-                  <button
-                    class="text-xs font-medium text-white bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 rounded-md shadow-sm transition-colors">Unduh</button>
-                </div>
-              </li>
+              @endforelse
             </ul>
-          </div> --}}
+          </div>
         </section>
 
-        <section id="preview-section">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-zinc-950">Pratinjau Data</h2>
-            {{-- <span class="text-xs text-zinc-500">Menampilkan: Buku Laporan Analisis IPM 2023 (PDF)</span> --}}
-          </div>
+        @if (count($dataset->sources ?? []) > 0)
+          <section id="preview-section" class="scroll-mt-6">
+            <div class="flex items-center md:items-end flex-col md:flex-row md:justify-between mb-4">
+              <h2 class="text-xl font-semibold text-zinc-950 text-nowrap">Pratinjau Data</h2>
 
-          <div
-            class="w-full h-[600px] rounded-lg border border-zinc-200 bg-zinc-100 shadow-inner overflow-hidden relative flex items-center justify-center">
-
-            <div class="absolute inset-0 flex flex-col items-center justify-center text-zinc-400 z-0">
-              <svg class="w-12 h-12 mb-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                </path>
-              </svg>
-              <span class="text-sm font-medium">Memuat pratinjau dokumen...</span>
+              {{-- Judul Dinamis Mengikuti File yang Dipilih --}}
+              <span class="text-xs flex text-zinc-500 max-w-xs">
+                Menampilkan:
+                @foreach ($dataset->sources ?? [] as $index => $source)
+                  <span x-show="activePreview === {{ $index }}" x-cloak
+                    class="font-medium text-zinc-700 line-clamp-1">
+                    &nbsp;{{ $source['title'] ?? 'Tanpa Judul' }} ({{ strtoupper($source['format'] ?? '') }})
+                  </span>
+                @endforeach
+              </span>
             </div>
 
-            <iframe class="relative z-10 w-full h-full bg-white"
-              src="https://view.officeapps.live.com/op/embed.aspx?src=https://file-examples.com/wp-content/storage/2017/02/file_example_XLSX_50.xlsx"
-              frameborder="0" title="File Preview">
-            </iframe>
-          </div>
-          <p class="text-xs text-zinc-500 mt-2 text-center">
-            Gunakan pratinjau ini untuk melihat sekilas isi data. Untuk analisis penuh, silakan unduh file.
-          </p>
-          {{-- <pre>{{ json_encode($dataset->sources, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre> --}}
-        </section>
+            <div
+              class="w-full h-[600px] rounded-lg border border-zinc-200 bg-zinc-100 shadow-inner overflow-hidden relative flex items-center justify-center">
+
+              {{-- Animasi Loading (Akan tertutup otomatis oleh bg-white iframe setelah iframe selesai dimuat) --}}
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-zinc-400 z-0">
+                <svg class="w-12 h-12 mb-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                  </path>
+                </svg>
+                <span class="text-sm font-medium">Memuat pratinjau dokumen...</span>
+              </div>
+
+              {{-- Looping Iframe berdasarkan data --}}
+              @foreach ($dataset->sources ?? [] as $index => $source)
+                @php
+                  $format = strtolower($source['format'] ?? '');
+                  $isOffice = in_array($format, ['xls', 'xlsx', 'doc', 'docx', 'ppt', 'pptx', 'csv']);
+                @endphp
+
+                <template x-if="activePreview === {{ $index }}">
+                  @if ($isOffice)
+                    <iframe class="relative z-10 w-full h-full bg-white"
+                      src="https://view.officeapps.live.com/op/embed.aspx?src={{ urlencode(asset('uploads/' . $source['document_path'])) }}"
+                      frameborder="0" title="Office Preview">
+                    </iframe>
+                  @else
+                    <iframe class="relative z-10 w-full h-full bg-white"
+                      src="{{ Storage::url($source['document_path']) }}" frameborder="0" title="PDF/JSON Preview">
+                    </iframe>
+                  @endif
+                </template>
+              @endforeach
+
+            </div>
+            <p class="text-xs text-zinc-500 mt-2 text-center">
+              Gunakan pratinjau ini untuk melihat sekilas isi data. Untuk analisis penuh, silakan unduh file.
+            </p>
+          </section>
+        @endif
 
       </div>
 
@@ -289,7 +283,7 @@
             <hr class="border-zinc-100">
 
             <div>
-              <p class="text-xs font-semibold text-zinc-500 mb-1">Terakhir Diperbarui</p>
+              <p class="text-xs font-semibold text-zinc-500 mb-1">Dipublikasikan</p>
               <p class="text-zinc-900">{{ $dataset->updated_at->translatedFormat('d F Y, H:i') }} WIB</p>
             </div>
 

@@ -25,14 +25,14 @@ class DatasetsTable
                     ->limit(50)
                     ->toggleable(),
                 TextColumn::make('created_at')
-                    ->label('Dibuat')
+                    ->label('Dibuat Pada')
                     ->date('d F Y, H:i')
                     ->suffix(' WIB')
                     ->sortable()
                     ->toggleable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->label('Diperbarui')
+                    ->label('Dipublikasikan Pada')
                     ->date('d F Y, H:i')
                     ->suffix(' WIB')
                     ->sortable()

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class OrganizationController extends Controller
 {
-    protected $perPage = 10;
+    protected $perPage = 50;
     public function index()
     {
         $skpds = \App\Models\Skpd::paginate($this->perPage);

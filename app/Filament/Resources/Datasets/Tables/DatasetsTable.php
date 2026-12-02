@@ -47,6 +47,7 @@ class DatasetsTable
                     ->multiple()
                     ->preload(),
             ])
+            ->defaultSort('created_at', 'desc')
             ->recordActions([
                 ActionGroup::make([
                     EditAction::make(),

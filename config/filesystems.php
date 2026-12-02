@@ -38,26 +38,26 @@ return [
             'report' => false,
         ],
 
-        // 'public' => [
-        //     'driver' => 'local',
-        //     'root' => storage_path('app/public'),
-        //     'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
-        //     'visibility' => 'public',
-        //     'throw' => false,
-        //     'report' => false,
-        // ],
-
-        // untuk config public disk pada shared hosting
         'public' => [
             'driver' => 'local',
-            // ini untuk shared_hosting,
-            // 'root' => base_path('../uploads'),
-            // 'url' => env('APP_URL') . '/uploads',
-            // sini untuk local development
-            'root' => public_path('uploads'),
-            'url' => env('APP_URL') . '/uploads',
+            'root' => storage_path('app/public'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
         ],
+
+        // untuk config public disk pada shared hosting
+        // 'public' => [
+        //     'driver' => 'local',
+        //     // ini untuk shared_hosting,
+        //     // 'root' => base_path('../uploads'),
+        //     // 'url' => env('APP_URL') . '/uploads',
+        //     // sini untuk local development
+        //     'root' => public_path('uploads'),
+        //     'url' => env('APP_URL') . '/uploads',
+        //     'visibility' => 'public',
+        // ],
 
         's3' => [
             'driver' => 's3',

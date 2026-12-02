@@ -20,7 +20,6 @@ class SkpdResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::BuildingOffice;
 
-    protected static ?string $recordTitleAttribute = 'Skpd';
     protected static ?string $navigationLabel = 'Organisasi';
     protected static ?string $pluralModelLabel = 'Organisasi';
     protected static ?string $modelLabel = 'Organisasi';

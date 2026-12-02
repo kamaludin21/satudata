@@ -20,8 +20,6 @@ class TagResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::Tag;
 
-    protected static ?string $recordTitleAttribute = 'Tag';
-
     public static function form(Schema $schema): Schema
     {
         return TagForm::configure($schema);

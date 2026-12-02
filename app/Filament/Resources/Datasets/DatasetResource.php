@@ -20,8 +20,6 @@ class DatasetResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::CircleStack;
 
-    protected static ?string $recordTitleAttribute = 'Dataset';
-
     public static function form(Schema $schema): Schema
     {
         return DatasetForm::configure($schema);

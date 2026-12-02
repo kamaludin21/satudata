@@ -18,7 +18,7 @@ class DatasetsTable
                     ->rowIndex(),
                 TextColumn::make('title')
                     ->label('Judul')
-                    ->limit(50)
+                    ->wrap()
                     ->searchable(),
                 TextColumn::make('skpd.alias')
                     ->label('SKPD')
